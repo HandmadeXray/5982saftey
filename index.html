@@ -50,7 +50,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 <div class="stripe"></div>
 <header>
   <h1 id="title">Shop Safety &amp; Tool Training</h1>
-  <p>Learn the rules, pass the quiz, then get a mentor to watch you use the tool. Both steps are needed before you work on your own.</p>
+  <p id="intro"></p>
 </header>
 <nav id="nav" aria-label="Sections"></nav>
 <main id="app"></main>
@@ -61,6 +61,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 const CONFIG = {
   team: "FRC Team 5982",
   passMark: 0.8,            // 80% to pass a quiz
+  requireMentor: false,     // set to true to require a mentor hands-on sign-off
   storageKey: "frc-training-v1"
 };
 
@@ -128,14 +129,15 @@ try{const s=localStorage.getItem(CONFIG.storageKey);if(s)state=JSON.parse(s)}cat
 const save=()=>{try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}};
 const today=()=>new Date().toLocaleDateString();
 const p=id=>state.progress[id]||{};
-const status=id=>p(id).mentor?"signed":(p(id).passedAt?"passed":"todo");
+const status=id=>(p(id).mentor||(!CONFIG.requireMentor&&p(id).passedAt))?"signed":(p(id).passedAt?"passed":"todo");
 let view="home";
 
 document.title=CONFIG.team+" Shop Training";
 $("#title").textContent=CONFIG.team+" Shop Training";
+$("#intro").textContent=CONFIG.requireMentor?"Learn the rules, pass the quiz, then get a mentor to watch you use the tool. Both steps are needed before you work on your own.":"Learn the rules for each tool, then pass the quiz.";
 
 function renderNav(){
-  const items=[["home","Modules"],["cert","My record"],["mentor","Mentor"]];
+  const items=[["home","Modules"],["cert","My record"],["mentor","Mentor"]].filter(i=>i[0]!=="mentor"||CONFIG.requireMentor);
   $("#nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${view===k||(view.startsWith("m:")&&k==="home")?'aria-current="true"':""}>${l}</button>`).join("");
   $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
 }
@@ -149,11 +151,11 @@ function home(){
   <div class="panel noprint"><label class="f" for="nm">Your name</label>
   <input id="nm" type="text" value="${esc(state.name)}" placeholder="First and last name">
   <p class="muted" style="margin-bottom:0">Progress saves in this browser only. Use the same device each time.</p></div>
-  <strong>${done} of ${MODULES.length} tools fully signed off</strong>
+  <strong>${done} of ${MODULES.length} tools ${CONFIG.requireMentor?"fully signed off":"completed"}</strong>
   <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
   <div class="grid">${MODULES.map(m=>{const s=status(m.id);return `<button class="tile ${s}" data-m="${m.id}">
     <h3>${esc(m.name)}</h3><small>${esc(m.blurb)}</small><br>
-    <span class="badge ${s}">${s==="signed"?"Signed off by mentor":s==="passed"?"Quiz passed, needs mentor":"Not started"}</span></button>`}).join("")}</div>`;
+    <span class="badge ${s}">${s==="signed"?(CONFIG.requireMentor?"Signed off by mentor":"Quiz passed"):s==="passed"?"Quiz passed, needs mentor":"Not started"}</span></button>`}).join("")}</div>`;
   $("#nm").oninput=e=>{state.name=e.target.value;save()};
   $("#app").onclick=e=>{const t=e.target.closest("[data-m]");if(t){view="m:"+t.dataset.m;render()}};
 }
@@ -189,12 +191,12 @@ function module(id){
     rec.score=Math.max(rec.score||0,score);
     if(score/100>=CONFIG.passMark&&!rec.passedAt)rec.passedAt=today();
     save();
-    $("#res").textContent=score/100>=CONFIG.passMark?`${score}%: passed. Ask a mentor for your hands-on sign-off.`:`${score}%: review the rules above and try again.`;
+    $("#res").textContent=score/100>=CONFIG.passMark?`${score}%: passed.${CONFIG.requireMentor?" Ask a mentor for your hands-on sign-off.":""}`:`${score}%: review the rules above and try again.`;
   };
 }
 
 function cert(){
-  const rows=MODULES.map(m=>{const r=p(m.id);return `<li>${status(m.id)==="signed"?"&#10003;":"&#9744;"} <strong>${esc(m.name)}</strong> <span class="muted">${r.mentor?`Signed off by ${esc(r.mentor)} on ${esc(r.mentorDate)}`:r.passedAt?"Quiz passed "+esc(r.passedAt)+", needs sign-off":"Not complete"}</span></li>`}).join("");
+  const rows=MODULES.map(m=>{const r=p(m.id);return `<li>${status(m.id)==="signed"?"&#10003;":"&#9744;"} <strong>${esc(m.name)}</strong> <span class="muted">${r.mentor?`Signed off by ${esc(r.mentor)} on ${esc(r.mentorDate)}`:r.passedAt?"Quiz passed "+esc(r.passedAt)+(CONFIG.requireMentor?", needs sign-off":""):"Not complete"}</span></li>`}).join("");
   $("#app").innerHTML=`<div class="panel"><div class="cert"><h2>${esc(CONFIG.team)} Shop Training Record</h2>
   <p>${state.name?esc(state.name):"<em>Enter your name on the Modules page</em>"}</p><ul style="padding:0;text-align:left;display:inline-block">${rows}</ul></div>
   <p class="noprint"><button class="btn primary" onclick="window.print()">Print or save as PDF</button></p></div>`;
