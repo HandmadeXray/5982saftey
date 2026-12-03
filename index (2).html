@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRC Shop Safety & Tool Training</title>
+<style>
+:root{--tape:#ffc800;--ink:#23262b;--paper:#f4f4f0;--card:#fff;--line:#d5d5cc;--ok:#1d7a4a;--bad:#b83227;--mute:#5d6168}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--tape) 0 14px,var(--ink) 14px 28px)}
+header{padding:20px 20px 8px;max-width:960px;margin:0 auto}
+h1{font:800 clamp(1.7rem,5vw,2.6rem)/1.1 "Arial Black",Impact,system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);max-width:60ch}
+nav{max-width:960px;margin:12px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+nav button,.btn{font:inherit;font-weight:600;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:4px;cursor:pointer}
+nav button[aria-current=true],.btn.primary{background:var(--ink);color:var(--tape)}
+button:focus-visible,input:focus-visible{outline:3px solid #0a58ca;outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:16px 20px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tile{background:var(--card);border:2px solid var(--ink);border-left:10px solid var(--line);padding:14px;border-radius:4px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.tile.passed{border-left-color:var(--tape)}.tile.signed{border-left-color:var(--ok)}
+.tile h3{margin:0 0 4px;font-size:1.1rem}.tile small{color:var(--mute)}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:3px;margin-top:8px;background:var(--line)}
+.badge.passed{background:var(--tape)}.badge.signed{background:var(--ok);color:#fff}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 18px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:18px;margin-bottom:16px}
+.panel h2{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.do h3{color:var(--ok)}.dont h3{color:var(--bad)}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.q{margin:18px 0}.q p{font-weight:700;margin:0 0 6px}
+.opt{display:block;padding:8px 10px;border:2px solid var(--line);border-radius:4px;margin:6px 0;cursor:pointer}
+.opt:has(input:checked){border-color:var(--ink);background:#fff8d6}
+.opt.right{border-color:var(--ok);background:#e5f4ec}.opt.wrong{border-color:var(--bad);background:#fbe9e7}
+.why{font-size:.92rem;color:var(--mute);margin:4px 0 0}
+input[type=text]{font:inherit;padding:8px;border:2px solid var(--ink);border-radius:4px;width:100%;max-width:320px}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+.cert{border:6px double var(--ink);padding:28px;text-align:center;background:#fff}
+.cert h2{font:800 1.8rem "Arial Black",Impact,sans-serif;margin:0 0 8px}
+.cert li{list-style:none}
+.muted{color:var(--mute)}
+@media print{.stripe,nav,.noprint,header p{display:none}body{background:#fff}.panel{border:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <h1 id="title">Shop Safety &amp; Tool Training</h1>
+  <p>Learn the rules, pass the quiz, then get a mentor to watch you use the tool. Both steps are needed before you work on your own.</p>
+</header>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="app"></main>
+<div class="stripe"></div>
+
+<script>
+/* ===== EDIT ME ===== */
+const CONFIG = {
+  team: "FRC Team ####",
+  passMark: 0.8,            // 80% to pass a quiz
+  storageKey: "frc-training-v1"
+};
+
+/* Add or edit modules here. answer = index of correct option (0-based). */
+const MODULES = [
+ {id:"ppe",name:"Shop basics & PPE",blurb:"Required for everyone, every time.",
+  dos:["Wear ANSI Z87.1 safety glasses whenever anyone is using a tool in the shop","Wear closed-toe shoes that cover the whole foot","Tie back long hair and roll up or remove loose sleeves, hoodie strings, and jewelry","Wear hearing protection around loud tools","Know where the first aid kit, fire extinguisher, and exits are","Report every injury and near miss to a mentor, even small ones"],
+  donts:["Never use a tool you have not been trained and signed off on","Never rush or work when tired","Never wear gloves around rotating tools (drill press, lathe, mill, band saw)","Never run or horse around in the shop","Never leave a mess on the floor: slips and trips are real injuries"],
+  quiz:[
+   {q:"When must you wear safety glasses?",o:["Only when you are running a tool","Whenever tools are in use anywhere in the shop","Only when a mentor tells you","Only when cutting metal"],a:1,w:"Debris travels. Someone else's tool can hurt your eyes."},
+   {q:"You cut your finger slightly. What do you do?",o:["Ignore it if it is small","Tell a mentor and get it cleaned and bandaged","Wait until after build session","Hide it so you can keep working"],a:1,w:"All injuries get reported so they are treated and the cause is fixed."},
+   {q:"Which is NOT okay to wear in the shop?",o:["Closed-toe shoes","Tied-back hair","Dangling necklace","Safety glasses"],a:2,w:"Jewelry and loose items can catch in moving parts."},
+   {q:"Are gloves a good idea near a drill press?",o:["Yes, they protect your hands","Only thick leather ones","No, they can get caught and pull your hand in","Only on the left hand"],a:2,w:"Gloves and cloth are pulled in by rotating tools."}]},
+ {id:"hand",name:"Hand tools",blurb:"Wrenches, hacksaws, files, hammers, utility knives.",
+  dos:["Pick the right tool and size for the job","Cut and file away from your body and hands","Use a vise or clamp to hold the work","Put handles on files; deburr sharp edges after cutting","Pull a wrench toward you instead of pushing it","Retract blades and put tools back when finished"],
+  donts:["Never use a screwdriver as a chisel or pry bar","Never use damaged tools (cracked handle, mushroomed head)","Never carry a knife or sharp tool with the blade out","Never hold small work in one hand while cutting it with the other"],
+  quiz:[
+   {q:"Which direction should you cut with a utility knife?",o:["Toward your body","Away from your body and hands","Toward a friend","It does not matter"],a:1,w:"If the blade slips it should go into open air, not you."},
+   {q:"You see a hammer with a cracked handle. You should:",o:["Use it gently","Tape it up","Tag it and tell a mentor","Use it for light jobs only"],a:2,w:"Damaged tools get removed from service."},
+   {q:"What should you do right after cutting metal?",o:["Run your finger along the edge","Deburr the sharp edges","Throw the piece in the bin","Nothing"],a:1,w:"Fresh cuts leave razor-sharp burrs."}]},
+ {id:"drill",name:"Drill press",blurb:"Holes in metal, plastic, and wood.",
+  dos:["Clamp or vise the workpiece so it cannot spin","Remove the chuck key before turning the machine on","Use slower speeds for larger bits and harder materials","Use a backer board under the work","Clear chips with a brush after the spindle stops","Wait for the spindle to stop before leaving it"],
+  donts:["Never hold the work with your bare hands","Never wear gloves, loose sleeves, or let hair hang loose","Never clear chips by hand or with a rag while running","Never leave the chuck key in the chuck"],
+  quiz:[
+   {q:"What is the main danger if you do not clamp your work?",o:["The bit gets dull","The work can grab and spin, causing cuts","The hole is slightly off","Nothing"],a:1,w:"A spinning sheet of metal can cut badly and fast."},
+   {q:"Before you press the start button you should:",o:["Check the chuck key is out","Put on gloves","Lean in close to watch","Turn the speed to maximum"],a:0,w:"A flying chuck key is a serious hazard."},
+   {q:"For a large bit in steel you usually use:",o:["The fastest speed","A slower speed","Any speed","No coolant or lubricant, ever"],a:1,w:"Bigger bit means slower speed. Ask a mentor to check the chart."},
+   {q:"How do you clear chips?",o:["With your hand","With a brush after it stops","With a rag while running","Blow them at someone"],a:1,w:"Never reach near a moving bit."}]},
+ {id:"band",name:"Band saw",blurb:"Cutting tube, bar, and sheet stock.",
+  dos:["Set the guide just above the material (about 1/4 inch)","Keep fingers outside the blade path and use a push stick for small pieces","Cut flat, stable surfaces; use a V-block or jig for round stock","Let the blade reach full speed before starting the cut","Switch it off and wait for the blade to stop before clearing scraps","Make sure the guard and blade tension are right before starting"],
+  donts:["Never cut round stock freehand: it can roll and grab","Never back out of a cut while the blade is running if it is binding","Never reach behind the blade","Never cut with a dull, damaged, or loose blade"],
+  quiz:[
+   {q:"How high should the blade guide sit above your material?",o:["As high as it goes","Just above the material","Touching the table","It does not matter"],a:1,w:"The more blade that is covered, the less is exposed to you."},
+   {q:"You need to cut a round tube. What do you do?",o:["Hold it tightly and cut","Use a V-block or jig to hold it","Cut it fast","Ask a friend to hold it"],a:1,w:"Round stock can roll into the blade."},
+   {q:"The blade is jammed in the cut. You:",o:["Pull hard on the work","Switch off, wait for the blade to stop, then free it","Reach in and push it","Keep pushing"],a:1,w:"Power off first, always."}]},
+ {id:"power",name:"Drills, drivers & grinders",blurb:"Cordless drills, impact drivers, angle grinders.",
+  dos:["Unplug or remove the battery before changing bits or discs","Secure the workpiece with a clamp","Use both hands and keep your body out of line with the tool","Keep guards on the grinder and wear a face shield with it","Make sure sparks point away from people and flammable items","Let the tool stop spinning before you set it down"],
+  donts:["Never carry a tool by its cord","Never remove a grinder guard","Never use a grinding disc past its rating or if it is cracked","Never hold the work with one hand and drill into it with the other"],
+  quiz:[
+   {q:"Before changing a bit you should:",o:["Leave the battery in","Remove the battery or unplug","Hold the trigger down","Wear gloves and keep it on"],a:1,w:"Prevents accidental starts."},
+   {q:"What extra protection do you wear when using an angle grinder?",o:["A face shield with safety glasses","Nothing extra","Sunglasses","Gloves only"],a:0,w:"Discs can break and sparks fly."},
+   {q:"Where should grinder sparks go?",o:["Toward people","Toward a wall with papers","Away from people and anything flammable","It does not matter"],a:2,w:"Sparks start fires and cause burns."}]},
+ {id:"solder",name:"Soldering & wiring",blurb:"Electronics board, motor controllers, power distribution.",
+  dos:["Work in a ventilated area or use a fume extractor","Always return the iron to its holder","Treat the iron as hot at all times","Wash your hands after soldering","Strip wire with the right strippers and make clean, strong connections","Disconnect the robot battery before working on wiring"],
+  donts:["Never touch the tip or lay the iron on the bench","Never leave a plugged-in iron unattended","Never wire with the battery connected","Never leave bare conductors that could touch and short"],
+  quiz:[
+   {q:"When you are done soldering for a moment you:",o:["Lay it on the bench","Put it in the holder","Hold it in your hand","Leave it on the wire"],a:1,w:"Holders prevent burns and fires."},
+   {q:"Before wiring on the robot you should:",o:["Leave the battery in","Disconnect the battery","Turn on the main breaker","Ask a friend to hold the wires"],a:1,w:"A shorted battery can burn wires and people."},
+   {q:"After soldering you should:",o:["Wash your hands","Eat lunch","Touch your eyes","Nothing"],a:0,w:"Solder and flux can carry contaminants such as lead."}]},
+ {id:"robot",name:"Robot, battery & pneumatics",blurb:"Keeping people safe around a powered robot.",
+  dos:["Put the robot on blocks with wheels off the ground when working on it","Announce \"Robot on!\" before enabling and keep hands clear","Keep a designated person at the e-stop or disable when testing","Secure batteries in their holders; use proper connectors","Release stored air before disconnecting pneumatic lines","Wear safety glasses around pneumatics and springs"],
+  donts:["Never reach into mechanisms while the robot is enabled","Never short battery terminals or carry a battery by the wires","Never use a damaged or swollen battery: tell a mentor","Never test with people in the robot's path"],
+  quiz:[
+   {q:"Before working on the robot's drivetrain you should:",o:["Leave it enabled","Block it up and disable it","Ask someone to stand back","Wear gloves"],a:1,w:"Disabled and blocked up means it cannot drive off or run."},
+   {q:"Before disconnecting a pneumatic line, you:",o:["Pull it off quickly","Release stored air first","Squeeze it shut","Cut it"],a:1,w:"Stored pressure can whip a line or spray debris."},
+   {q:"You find a swollen or damaged battery. You:",o:["Charge it anyway","Stop using it and tell a mentor","Squeeze it","Put it back"],a:1,w:"Damaged batteries can overheat or start fires."},
+   {q:"Before enabling the robot you:",o:["Say nothing","Announce it and check that everyone is clear","Enable it with hands inside","Hide behind it"],a:1,w:"Everyone near the robot must know when it can move."}]}
+];
+
+/* ===== APP ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let state={name:"",progress:{}}; // progress[id]={score,date,mentor,mentorDate}
+try{const s=localStorage.getItem(CONFIG.storageKey);if(s)state=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}};
+const today=()=>new Date().toLocaleDateString();
+const p=id=>state.progress[id]||{};
+const status=id=>p(id).mentor?"signed":(p(id).passedAt?"passed":"todo");
+let view="home";
+
+document.title=CONFIG.team+" Shop Training";
+$("#title").textContent=CONFIG.team+" Shop Training";
+
+function renderNav(){
+  const items=[["home","Modules"],["cert","My record"],["mentor","Mentor"]];
+  $("#nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${view===k||(view.startsWith("m:")&&k==="home")?'aria-current="true"':""}>${l}</button>`).join("");
+  $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
+}
+function render(){renderNav();window.scrollTo(0,0);
+  if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else module(view.slice(2));}
+
+function home(){
+  const done=MODULES.filter(m=>status(m.id)==="signed").length;
+  const pct=Math.round(100*done/MODULES.length);
+  $("#app").innerHTML=`
+  <div class="panel noprint"><label class="f" for="nm">Your name</label>
+  <input id="nm" type="text" value="${esc(state.name)}" placeholder="First and last name">
+  <p class="muted" style="margin-bottom:0">Progress saves in this browser only. Use the same device each time.</p></div>
+  <strong>${done} of ${MODULES.length} tools fully signed off</strong>
+  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  <div class="grid">${MODULES.map(m=>{const s=status(m.id);return `<button class="tile ${s}" data-m="${m.id}">
+    <h3>${esc(m.name)}</h3><small>${esc(m.blurb)}</small><br>
+    <span class="badge ${s}">${s==="signed"?"Signed off by mentor":s==="passed"?"Quiz passed, needs mentor":"Not started"}</span></button>`}).join("")}</div>`;
+  $("#nm").oninput=e=>{state.name=e.target.value;save()};
+  $("#app").onclick=e=>{const t=e.target.closest("[data-m]");if(t){view="m:"+t.dataset.m;render()}};
+}
+
+function module(id){
+  const m=MODULES.find(x=>x.id===id);const pr=p(id);
+  $("#app").innerHTML=`
+  <button class="btn noprint" id="back">Back to modules</button>
+  <div class="panel" style="margin-top:14px"><h2>${esc(m.name)}</h2><p>${esc(m.blurb)}</p>
+   <div class="two"><div class="do"><h3>Do</h3><ul>${m.dos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+   <div class="dont"><h3>Don't</h3><ul>${m.donts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
+  <div class="panel"><h2>Quiz</h2>
+   <p class="muted">Pass mark: ${Math.round(CONFIG.passMark*100)}%.${pr.score!=null?` Your best: ${pr.score}%.`:""}</p>
+   <div id="quiz">${m.quiz.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${esc(q.q)}</p>
+    ${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("")}
+    <div class="why"></div></div>`).join("")}</div>
+   <button class="btn primary" id="grade">Check answers</button> <span id="res" role="status"></span></div>`;
+  $("#back").onclick=()=>{view="home";render()};
+  $("#grade").onclick=()=>{
+    let right=0,missing=false;
+    m.quiz.forEach((q,i)=>{
+      const box=document.querySelector(`.q[data-i="${i}"]`);
+      const c=box.querySelector("input:checked");
+      if(!c){missing=true;return}
+      const opts=box.querySelectorAll(".opt");
+      opts.forEach((o,j)=>{o.classList.remove("right","wrong");if(j===q.a)o.classList.add("right");else if(+c.value===j)o.classList.add("wrong")});
+      box.querySelector(".why").textContent=(+c.value===q.a?"Correct. ":"Not quite. ")+q.w;
+      if(+c.value===q.a)right++;
+    });
+    if(missing){$("#res").textContent="Answer every question first.";return}
+    const score=Math.round(100*right/m.quiz.length);
+    const rec=state.progress[id]=state.progress[id]||{};
+    rec.score=Math.max(rec.score||0,score);
+    if(score/100>=CONFIG.passMark&&!rec.passedAt)rec.passedAt=today();
+    save();
+    $("#res").textContent=score/100>=CONFIG.passMark?`${score}%: passed. Ask a mentor for your hands-on sign-off.`:`${score}%: review the rules above and try again.`;
+  };
+}
+
+function cert(){
+  const rows=MODULES.map(m=>{const r=p(m.id);return `<li>${status(m.id)==="signed"?"&#10003;":"&#9744;"} <strong>${esc(m.name)}</strong> <span class="muted">${r.mentor?`Signed off by ${esc(r.mentor)} on ${esc(r.mentorDate)}`:r.passedAt?"Quiz passed "+esc(r.passedAt)+", needs sign-off":"Not complete"}</span></li>`}).join("");
+  $("#app").innerHTML=`<div class="panel"><div class="cert"><h2>${esc(CONFIG.team)} Shop Training Record</h2>
+  <p>${state.name?esc(state.name):"<em>Enter your name on the Modules page</em>"}</p><ul style="padding:0;text-align:left;display:inline-block">${rows}</ul></div>
+  <p class="noprint"><button class="btn primary" onclick="window.print()">Print or save as PDF</button></p></div>`;
+}
+
+function mentor(){
+  $("#app").innerHTML=`<div class="panel"><h2>Mentor sign-off</h2>
+  <p>Sign off only after you have watched the student use the tool safely, in person.</p>
+  <label class="f" for="mn">Your name (mentor)</label><input id="mn" type="text">
+  <label class="f" for="ms">Tool</label>
+  <select id="ms" style="font:inherit;padding:8px;border:2px solid var(--ink);border-radius:4px">${MODULES.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select>
+  <p><button class="btn primary" id="sg">Sign off</button> <button class="btn" id="un">Remove sign-off</button> <span id="mr" role="status"></span></p>
+  <p class="muted">This is an honor-system record stored in this browser. Teams should also keep a paper or spreadsheet log.</p></div>`;
+  $("#sg").onclick=()=>{
+    const n=$("#mn").value.trim(),id=$("#ms").value;
+    if(!n){$("#mr").textContent="Enter the mentor's name.";return}
+    if(!p(id).passedAt){$("#mr").textContent="The student has not passed this quiz yet.";return}
+    Object.assign(state.progress[id],{mentor:n,mentorDate:today()});save();$("#mr").textContent="Signed off.";
+  };
+  $("#un").onclick=()=>{const id=$("#ms").value;if(state.progress[id]){delete state.progress[id].mentor;delete state.progress[id].mentorDate;save();$("#mr").textContent="Sign-off removed."}};
+}
+render();
+</script>
+</body>
+</html>
