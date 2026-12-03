@@ -42,8 +42,26 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .cert h2{font:800 1.8rem "Arial Black",Impact,sans-serif;margin:0 0 8px}
 .cert li{list-style:none}
 .muted{color:var(--mute)}
+/* ===== animation ===== */
+@keyframes slide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes roll{to{background-position:39.598px 0}}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.stripe{background-size:39.598px 14px;animation:roll 1.4s linear infinite}
+#app.in{animation:slide .35s ease-out backwards}
+.tile{animation:slide .45s ease-out backwards;animation-delay:calc(var(--i,0)*70ms);transition:transform .15s,box-shadow .15s}
+.tile:hover,.tile:focus-visible{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}
+.ico{display:inline-block;margin-right:8px;animation:bob 2.4s ease-in-out infinite}
+.tile:hover .ico{animation-duration:.7s}
+.two li{animation:slide .4s ease-out backwards}
+.bar i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.opt{transition:background .2s,border-color .2s}
+.opt.right{animation:pop .5s}.opt.wrong{animation:shake .45s}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;pointer-events:none;animation:fall linear forwards}
 @media print{.stripe,nav,.noprint,header p{display:none}body{background:#fff}.panel{border:0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -121,6 +139,7 @@ const MODULES = [
    {q:"Before enabling the robot you:",o:["Say nothing","Announce it and check that everyone is clear","Enable it with hands inside","Hide behind it"],a:1,w:"Everyone near the robot must know when it can move."}]}
 ];
 
+const ICONS={ppe:"\u{1F97D}",hand:"\u{1F527}",drill:"\u{1F529}",band:"\u{1FA9A}",power:"\u{1F50C}",solder:"\u26A1",robot:"\u{1F916}"};
 /* ===== APP ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -142,7 +161,8 @@ function renderNav(){
   $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
 }
 function render(){renderNav();window.scrollTo(0,0);
-  if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else module(view.slice(2));}
+  if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else module(view.slice(2));
+  animateIn();}
 
 function home(){
   const done=MODULES.filter(m=>status(m.id)==="signed").length;
@@ -152,9 +172,9 @@ function home(){
   <input id="nm" type="text" value="${esc(state.name)}" placeholder="First and last name">
   <p class="muted" style="margin-bottom:0">Progress saves in this browser only. Use the same device each time.</p></div>
   <strong>${done} of ${MODULES.length} tools ${CONFIG.requireMentor?"fully signed off":"completed"}</strong>
-  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-  <div class="grid">${MODULES.map(m=>{const s=status(m.id);return `<button class="tile ${s}" data-m="${m.id}">
-    <h3>${esc(m.name)}</h3><small>${esc(m.blurb)}</small><br>
+  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:0" data-w="${pct}"></i></div>
+  <div class="grid">${MODULES.map((m,i)=>{const s=status(m.id);return `<button class="tile ${s}" data-m="${m.id}" style="--i:${i}">
+    <h3><span class="ico">${ICONS[m.id]||""}</span>${esc(m.name)}</h3><small>${esc(m.blurb)}</small><br>
     <span class="badge ${s}">${s==="signed"?(CONFIG.requireMentor?"Signed off by mentor":"Quiz passed"):s==="passed"?"Quiz passed, needs mentor":"Not started"}</span></button>`}).join("")}</div>`;
   $("#nm").oninput=e=>{state.name=e.target.value;save()};
   $("#app").onclick=e=>{const t=e.target.closest("[data-m]");if(t){view="m:"+t.dataset.m;render()}};
@@ -164,7 +184,7 @@ function module(id){
   const m=MODULES.find(x=>x.id===id);const pr=p(id);
   $("#app").innerHTML=`
   <button class="btn noprint" id="back">Back to modules</button>
-  <div class="panel" style="margin-top:14px"><h2>${esc(m.name)}</h2><p>${esc(m.blurb)}</p>
+  <div class="panel" style="margin-top:14px"><h2><span class="ico">${ICONS[m.id]||""}</span>${esc(m.name)}</h2><p>${esc(m.blurb)}</p>
    <div class="two"><div class="do"><h3>Do</h3><ul>${m.dos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
    <div class="dont"><h3>Don't</h3><ul>${m.donts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
   <div class="panel"><h2>Quiz</h2>
@@ -181,7 +201,7 @@ function module(id){
       const c=box.querySelector("input:checked");
       if(!c){missing=true;return}
       const opts=box.querySelectorAll(".opt");
-      opts.forEach((o,j)=>{o.classList.remove("right","wrong");if(j===q.a)o.classList.add("right");else if(+c.value===j)o.classList.add("wrong")});
+      opts.forEach((o,j)=>{o.classList.remove("right","wrong");void o.offsetWidth;if(j===q.a)o.classList.add("right");else if(+c.value===j)o.classList.add("wrong")});
       box.querySelector(".why").textContent=(+c.value===q.a?"Correct. ":"Not quite. ")+q.w;
       if(+c.value===q.a)right++;
     });
@@ -190,6 +210,7 @@ function module(id){
     const rec=state.progress[id]=state.progress[id]||{};
     rec.score=Math.max(rec.score||0,score);
     if(score/100>=CONFIG.passMark&&!rec.passedAt)rec.passedAt=today();
+    if(score/100>=CONFIG.passMark)confetti();
     save();
     $("#res").textContent=score/100>=CONFIG.passMark?`${score}%: passed.${CONFIG.requireMentor?" Ask a mentor for your hands-on sign-off.":""}`:`${score}%: review the rules above and try again.`;
   };
@@ -217,6 +238,23 @@ function mentor(){
     Object.assign(state.progress[id],{mentor:n,mentorDate:today()});save();$("#mr").textContent="Signed off.";
   };
   $("#un").onclick=()=>{const id=$("#ms").value;if(state.progress[id]){delete state.progress[id].mentor;delete state.progress[id].mentorDate;save();$("#mr").textContent="Sign-off removed."}};
+}
+function animateIn(){
+  const a=$("#app");a.classList.remove("in");void a.offsetWidth;a.classList.add("in");
+  document.querySelectorAll(".two ul").forEach(u=>[...u.children].forEach((l,i)=>l.style.animationDelay=(150+i*80)+"ms"));
+  const b=document.querySelector(".bar i");
+  if(b)requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.width=b.dataset.w+"%"}));
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cols=["#ffc800","#23262b","#1d7a4a","#ffffff"];
+  for(let i=0;i<48;i++){
+    const d=document.createElement("div");d.className="conf";
+    d.style.left=Math.random()*100+"vw";d.style.background=cols[i%4];
+    d.style.border="1px solid #23262b";
+    d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=Math.random()*.4+"s";
+    document.body.appendChild(d);setTimeout(()=>d.remove(),4000);
+  }
 }
 render();
 </script>
