@@ -60,6 +60,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .opt{transition:background .2s,border-color .2s}
 .opt.right{animation:pop .5s}.opt.wrong{animation:shake .45s}
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;pointer-events:none;animation:fall linear forwards}
+.rl{list-style:none;padding:0}.rl li{padding:10px 0;border-bottom:1px solid var(--line)}.rl li:last-child{border:0}.rl a{color:#0a58ca}.miss{display:block;color:var(--bad)!important;font-size:.9rem}
 @media print{.stripe,nav,.noprint,header p{display:none}body{background:#fff}.panel{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -77,7 +78,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 <script>
 /* ===== EDIT ME ===== */
 const CONFIG = {
-  team: "FRC Team 5982",
+  team: "Merrill Robotics 5982 & 10484",
   passMark: 0.8,            // 80% to pass a quiz
   requireMentor: false,     // set to true to require a mentor hands-on sign-off
   storageKey: "frc-training-v1"
@@ -140,6 +141,13 @@ const MODULES = [
 ];
 
 const ICONS={ppe:"\u{1F97D}",hand:"\u{1F527}",drill:"\u{1F529}",band:"\u{1FA9A}",power:"\u{1F50C}",solder:"\u26A1",robot:"\u{1F916}"};
+   and add a line below. Web links start with https://. Group names are free-form. */
+const RESOURCES=[
+ {group:"Official FIRST safety",title:"FIRST Safety Manual (PDF)",desc:"The official FRC and FTC safety manual.",url:"https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf"},
+ {group:"Official FIRST safety",title:"FIRST safety resource library",desc:"Safety manual, training, and the UL Solutions safety learning portal.",url:"https://www.firstinspires.org/resources/library/safety"},
+ {group:"Our team documents",title:"Merrill Robotics Safety Binder (PDF, 191 pages)",desc:"Teams 5982 and 10484. Includes our Safety Data Sheets, such as WD-40.",url:"files/safety-binder.pdf"},
+ {group:"Safety data sheets (SDS)",title:"Find an SDS in the binder",desc:"The binder pages are in order: open it and flip to the product. To list an SDS on its own, upload it to files/sds/ and add a line here.",url:"files/safety-binder.pdf"}
+];
 /* ===== APP ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -156,12 +164,12 @@ $("#title").textContent=CONFIG.team+" Shop Training";
 $("#intro").textContent=CONFIG.requireMentor?"Learn the rules, pass the quiz, then get a mentor to watch you use the tool. Both steps are needed before you work on your own.":"Learn the rules for each tool, then pass the quiz.";
 
 function renderNav(){
-  const items=[["home","Modules"],["cert","My record"],["mentor","Mentor"]].filter(i=>i[0]!=="mentor"||CONFIG.requireMentor);
+  const items=[["home","Modules"],["cert","My record"],["res","Resources"],["mentor","Mentor"]].filter(i=>i[0]!=="mentor"||CONFIG.requireMentor);
   $("#nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${view===k||(view.startsWith("m:")&&k==="home")?'aria-current="true"':""}>${l}</button>`).join("");
   $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
 }
 function render(){renderNav();window.scrollTo(0,0);
-  if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else module(view.slice(2));
+  if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else if(view==="res")resources();else module(view.slice(2));
   animateIn();}
 
 function home(){
@@ -255,6 +263,18 @@ function confetti(){
     d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=Math.random()*.4+"s";
     document.body.appendChild(d);setTimeout(()=>d.remove(),4000);
   }
+}
+function resources(){
+  const groups=[...new Set(RESOURCES.map(r=>r.group))];
+  $("#app").innerHTML=`<div class="panel"><h2>Safety resources</h2><label class="f" for="rs">Search</label><input id="rs" type="text" placeholder="Search manuals and SDS sheets"></div>`+
+  groups.map(g=>`<div class="panel rg"><h2>${esc(g)}</h2><ul class="rl">${RESOURCES.filter(r=>r.group===g).map(r=>{
+    const local=!/^https?:/.test(r.url);
+    return `<li data-t="${esc((r.title+" "+(r.desc||"")).toLowerCase())}"><a href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.title)}</strong></a>${local?` &middot; <a href="${esc(r.url)}" download>Download</a>`:" &#8599;"}<br><span class="muted">${esc(r.desc||"")}</span><span class="miss muted" data-u="${local?esc(r.url):""}"></span></li>`}).join("")}</ul></div>`).join("");
+  $("#rs").oninput=e=>{const q=e.target.value.toLowerCase();
+    document.querySelectorAll(".rl li").forEach(li=>li.hidden=!li.dataset.t.includes(q));
+    document.querySelectorAll(".rg").forEach(g=>g.hidden=![...g.querySelectorAll("li")].some(li=>!li.hidden));};
+  document.querySelectorAll(".miss").forEach(sp=>{const u=sp.dataset.u;if(!u)return;
+    fetch(u,{method:"HEAD"}).then(r=>{if(r.status===404)sp.textContent=" (not uploaded yet: add it to the repo at "+u+")"}).catch(()=>{});});
 }
 render();
 </script>
