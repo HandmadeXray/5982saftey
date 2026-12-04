@@ -195,6 +195,7 @@ function home(){
   <div class="panel noprint"><label class="f" for="nm">Your name</label>
   <input id="nm" type="text" value="${esc(state.name)}" placeholder="First and last name">
   <p class="muted" style="margin-bottom:0">Progress saves in this browser only. Use the same device each time.</p></div>
+   <p class="muted" style="margin-bottom:0">passing an online quiz does not replace supervised, hands-on tool training.</p></div>
   <strong>${done} of ${MODULES.length} tools ${CONFIG.requireMentor?"fully signed off":"completed"}</strong>
   <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:0" data-w="${pct}"></i></div>
   <div class="grid">${MODULES.map((m,i)=>{const s=status(m.id);return `<button class="tile ${s}" data-m="${m.id}" style="--i:${i}">
