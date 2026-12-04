@@ -272,7 +272,7 @@ function animateIn(){
 }
 function confetti(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const cols=["#ffc800","#23262b","#1d7a4a","#ffffff"];
+  const cols=["#ffc800","#23262b","#FF5F15","#ffffff"];
   for(let i=0;i<48;i++){
     const d=document.createElement("div");d.className="conf";
     d.style.left=Math.random()*100+"vw";d.style.background=cols[i%4];
