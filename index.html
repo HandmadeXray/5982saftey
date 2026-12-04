@@ -62,6 +62,26 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;pointer-events:none;animation:fall linear forwards}
 .rl{list-style:none;padding:0}.rl li{padding:10px 0;border-bottom:1px solid var(--line)}.rl li:last-child{border:0}.rl a{color:#0a58ca}.miss{display:block;color:var(--bad)!important;font-size:.9rem}
 .hero{border-left:12px solid var(--tape)}.hero h2{margin-bottom:6px}
+.fx{position:fixed;inset:0;z-index:200;overflow:hidden}
+.fx-bg{position:absolute;inset:0;background:var(--paper);opacity:0}
+.fx-drill{position:absolute;left:0;top:0;width:40px;height:120px;transition:transform .2s ease-in-out;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
+.fx-hole{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;transform:scale(0);background:radial-gradient(circle,#0b0c0e 0 55%,#4a4f57 60%,#b9bec6 68%,transparent 71%)}
+.fx-plug{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%);overflow:visible}
+.fx-spark{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;transform:scale(0);background:radial-gradient(circle,#fff 0 40%,#ffc800 42% 62%,transparent 65%)}
+/* ===== funny mode (type @allen in the name box) ===== */
+@keyframes dance{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-6px)}}
+@keyframes look{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes ffall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+@keyframes wob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+body.funny{--tape:#ff8bd0;background:#fff0fa}
+body.funny h1,body.funny h2{font-family:"Comic Sans MS","Comic Neue",cursive,system-ui}
+body.funny h1{animation:wob 1.6s ease-in-out infinite}
+#funnybar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;max-width:960px;margin:12px auto 0;background:#fff;border-style:dashed}
+#funnybar img{max-height:130px;border-radius:6px;border:2px solid var(--ink)}
+.mascot{width:110px;flex:none;animation:dance 1s ease-in-out infinite alternate;transform-origin:50% 100%}
+.mascot .pupil{animation:look 2s ease-in-out infinite}
+.rain{position:fixed;top:-30px;font-size:26px;z-index:99;pointer-events:none;animation:ffall linear forwards}
+@media(prefers-reduced-motion:reduce){.mascot,.mascot .pupil,.rain,body.funny h1{animation:none}}
 @media print{.stripe,nav,.noprint,header p{display:none}body{background:#fff}.panel{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -77,12 +97,21 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 <div class="stripe"></div>
 
 <script>
+const gif=(n,id)=>`https://median.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGt0ZTUyejRvZnJhYXZrMXpid2Q2aTM2ZzJkd2VzNjdvdWNqeXM2ayZlcD12MV9naWZzX3NlYXJjaCZjdD1n/{id}/giphy.gif`;
 /* ===== EDIT ME ===== */
 const CONFIG = {
   team: "Merrill Robotics 5982",
   welcomeText: "Students use this site to learn shop and tool safety before working on the robot. Visitors from other teams are welcome to look around.",
-  passMark: 0.8,            // 80% to pass a quiz
-  requireMentor: false,     // set to true to require a mentor hands-on sign-off
+  passMark: 0.8,
+  funnyGifs: [
+    {title:"Safety equipment GIF by Wintershall Dea",src:gif(1,"h8fE1RQHwHHs5QfVRQ"),page:"https://giphy.com/gifs/WintershallDea-oilandgas-wintershalldea-wintershall-h8fE1RQHwHHs5QfVRQ"},
+    {title:"Safety dance GIF by ConEquip Parts",src:gif(4,"kKmvmfzrKd1f35IXmI"),page:"https://giphy.com/gifs/ConEquip-safety-first-people-second-kKmvmfzrKd1f35IXmI"},
+    {title:"Safety glove GIF by Ansell",src:gif(2,"0ZmQ9eEe4Vp9EhRyU7"),page:"https://giphy.com/gifs/0ZmQ9eEe4Vp9EhRyU7"},
+    {title:"Happy party GIF by uvex group",src:gif(3,"Ihga4ACJBIHsdxX11Y"),page:"https://giphy.com/gifs/uvex-happy-party-explosion-Ihga4ACJBIHsdxX11Y"},
+    {title:"Safety first helmet GIF by Nov\u00fd start",src:gif(3,"3XdZUgTgUzBsXTh2Ce"),page:"https://giphy.com/gifs/novystart-engineer-safety-first-handy-man-3XdZUgTgUzBsXTh2Ce"},
+    {title:"Be careful GIF by ConEquip Parts",src:gif(3,"mD0ntfnLaWpjgqHave"),page:"https://giphy.com/gifs/ConEquip-hurt-dont-get-nobody-today-mD0ntfnLaWpjgqHave"}
+  ],
+  requireMentor: false,
   storageKey: "frc-training-v1"
 };
 
@@ -143,8 +172,7 @@ const MODULES = [
 ];
 
 const ICONS={ppe:"\u{1F97D}",hand:"\u{1F527}",drill:"\u{1F529}",band:"\u{1FA9A}",power:"\u{1F50C}",solder:"\u26A1",robot:"\u{1F916}"};
-/* Resources tab. Put PDFs in the repo's files/ folder (for example files/safety-binder.pdf)
-   and add a line below. Web links start with https://. Group names are free-form. */
+
 const RESOURCES=[
  {group:"Our team documents",title:"Merrill Robotics Safety Binder (PDF, 191 pages)",desc:"Teams 5982 and 10484. Includes our Safety Data Sheets, such as WD-40.",url:"files/safety-binder.pdf"},
  {group:"Pit and first aid",title:"Safety Equipment & Pit Checklist",desc:"PPE, battery spill kit, first aid and pit station gear, and pit power-up rules.",url:"files/pit-safety-checklist.pdf"},
@@ -164,10 +192,11 @@ const RESOURCES=[
  {group:"Official FIRST safety",title:"FIRST Safety Manual (PDF)",desc:"The official FRC and FTC safety manual.",url:"https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf"},
  {group:"Official FIRST safety",title:"FIRST safety resource library",desc:"Safety manual, training, and the UL Solutions safety learning portal.",url:"https://www.firstinspires.org/resources/library/safety"}
 ];
+
 /* ===== APP ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let state={name:"",progress:{}}; // progress[id]={score,date,mentor,mentorDate}
+let state={name:"",progress:{}};
 try{const s=localStorage.getItem(CONFIG.storageKey);if(s)state=JSON.parse(s)}catch(e){}
 const save=()=>{try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}};
 const today=()=>new Date().toLocaleDateString();
@@ -181,7 +210,7 @@ $("#intro").textContent=CONFIG.requireMentor?"Learn the rules, pass the quiz, th
 
 function renderNav(){
   const items=[["welcome","Welcome"],["home","Modules"],["cert","My record"],["res","Resources"],["mentor","Mentor"]].filter(i=>i[0]!=="mentor"||CONFIG.requireMentor);
-  $("#nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${view===k||(view.startsWith("m:")&&k==="home")?'aria-current="true"':""}>${l}</button>`).join("");
+  ("#nav").innerHTML=items.map(([k,l])=>`<buttondata-v="{k}" view===k||(view.startsWith("m:")&&k==="home")?'aria-current="true"':"">{l}</button>`).join("");
   $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
 }
 function render(){renderNav();window.scrollTo(0,0);
@@ -194,26 +223,25 @@ function home(){
   $("#app").innerHTML=`
   <div class="panel noprint"><label class="f" for="nm">Your name</label>
   <input id="nm" type="text" value="${esc(state.name)}" placeholder="First and last name">
-  <p class="muted" style="margin-bottom:0">Progress saves in this browser only. Use the same device each time.</p>
-   <p class="muted" style="margin-bottom:0">passing an online quiz does not replace supervised, hands-on tool training.</p></div>
+  <p class="muted" style="margin-bottom:0">Progress saves in this browser only. Use the same device each time.</p></div>
   <strong>${done} of ${MODULES.length} tools ${CONFIG.requireMentor?"fully signed off":"completed"}</strong>
-  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:0" data-w="${pct}"></i></div>
-  <div class="grid">${MODULES.map((m,i)=>{const s=status(m.id);return `<button class="tile ${s}" data-m="${m.id}" style="--i:${i}">
-    <h3><span class="ico">${ICONS[m.id]||""}</span>${esc(m.name)}</h3><small>${esc(m.blurb)}</small><br>
-    <span class="badge ${s}">${s==="signed"?(CONFIG.requireMentor?"Signed off by mentor":"Quiz passed"):s==="passed"?"Quiz passed, needs mentor":"Not started"}</span></button>`}).join("")}</div>`;
-  $("#nm").oninput=e=>{state.name=e.target.value;save()};
-  $("#app").onclick=e=>{const t=e.target.closest("[data-m]");if(t){view="m:"+t.dataset.m;render()}};
+  <div class="bar" role="progressbar" aria-valuenow="pct"aria-valuemin="0"aria-valuemax="100"><istyle="width:0"data-w="{pct}"></i></div>
+  <div class="grid">${MODULES.map((m,i)=>{const s=status(m.id);return `<button class="tile s"data-m="{m.id}" style="--i:${i}">
+    <h3><span class="ico">ICONS[m.id]||""</span>{esc(m.name)}</h3><small>${esc(m.blurb)}</small><br>
+    <span class="badge s">{s==="signed"?(CONFIG.requireMentor?"Signed off by mentor":"Quiz passed"):s==="passed"?"Quiz passed, needs mentor":"Not started"}</span></button>`}).join("")}</div>`;
+  $("#nm").oninput=e=>{let v=e.target.value;if(/@allen/i.test(v)){v=v.replace(/@allen/ig,"");e.target.value=v;state.name=v;save();toggleFunny();return}state.name=v;save()};
+  $("#app").onclick=e=>{const t=e.target.closest("[data-m]");if(t)go("m:"+t.dataset.m)};
 }
 
 function module(id){
   const m=MODULES.find(x=>x.id===id);const pr=p(id);
   $("#app").innerHTML=`
   <button class="btn noprint" id="back">Back to modules</button>
-  <div class="panel" style="margin-top:14px"><h2><span class="ico">${ICONS[m.id]||""}</span>${esc(m.name)}</h2><p>${esc(m.blurb)}</p>
+  <div class="panel" style="margin-top:14px"><h2><span class="ico">ICONS[m.id]||""</span>{esc(m.name)}</h2><p>${esc(m.blurb)}</p>
    <div class="two"><div class="do"><h3>Do</h3><ul>${m.dos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
    <div class="dont"><h3>Don't</h3><ul>${m.donts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>
   <div class="panel"><h2>Quiz</h2>
-   <p class="muted">Pass mark: ${Math.round(CONFIG.passMark*100)}%.${pr.score!=null?` Your best: ${pr.score}%.`:""}</p>
+   <p class="muted">Pass mark: Math.round(CONFIG.passMark*100)%.{pr.score!=null?` Your best: ${pr.score}%.`:""}</p>
    <div id="quiz">${m.quiz.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${esc(q.q)}</p>
     ${q.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("")}
     <div class="why"></div></div>`).join("")}</div>
@@ -237,14 +265,14 @@ function module(id){
     if(score/100>=CONFIG.passMark&&!rec.passedAt)rec.passedAt=today();
     if(score/100>=CONFIG.passMark)confetti();
     save();
-    $("#res").textContent=score/100>=CONFIG.passMark?`${score}%: passed.${CONFIG.requireMentor?" Ask a mentor for your hands-on sign-off.":""}`:`${score}%: review the rules above and try again.`;
+    ("#res").textContent=score/100>=CONFIG.passMark?`{score}%: passed.CONFIG.requireMentor?"Askamentorforyourhands-onsign-off.":""`:`{score}%: review the rules above and try again.`;
   };
 }
 
 function cert(){
-  const rows=MODULES.map(m=>{const r=p(m.id);return `<li>${status(m.id)==="signed"?"&#10003;":"&#9744;"} <strong>${esc(m.name)}</strong> <span class="muted">${r.mentor?`Signed off by ${esc(r.mentor)} on ${esc(r.mentorDate)}`:r.passedAt?"Quiz passed "+esc(r.passedAt)+(CONFIG.requireMentor?", needs sign-off":""):"Not complete"}</span></li>`}).join("");
-  $("#app").innerHTML=`<div class="panel"><div class="cert"><h2>${esc(CONFIG.team)} Shop Training Record</h2>
-  <p>${state.name?esc(state.name):"<em>Enter your name on the Modules page</em>"}</p><ul style="padding:0;text-align:left;display:inline-block">${rows}</ul></div>
+  const rows=MODULES.map(m=>{const r=p(m.id);return `<li>status(m.id)==="signed"?"&#10003;":"&#9744;"<strong>{esc(m.name)}</strong> <span class="muted">${r.mentor?`Signed off by ${esc(r.mentor)} on ${esc(r.mentorDate)}`:r.passedAt?"Quiz passed "+esc(r.passedAt)+(CONFIG.requireMentor?", needs sign-off":""):"Not complete"}</span></li>`}).join("");
+  ("#app").innerHTML=`<divclass="panel"><divclass="cert"><h2>{esc(CONFIG.team)} Shop Training Record</h2>
+  <p>state.name?esc(state.name):"<em>EnteryournameontheModulespage</em>"</p><ulstyle="padding:0;text-align:left;display:inline-block">{rows}</ul></div>
   <p class="noprint"><button class="btn primary" onclick="window.print()">Print or save as PDF</button></p></div>`;
 }
 
@@ -257,13 +285,66 @@ function mentor(){
   <p><button class="btn primary" id="sg">Sign off</button> <button class="btn" id="un">Remove sign-off</button> <span id="mr" role="status"></span></p>
   <p class="muted">This is an honor-system record stored in this browser. Teams should also keep a paper or spreadsheet log.</p></div>`;
   $("#sg").onclick=()=>{
-    const n=$("#mn").value.trim(),id=$("#ms").value;
+    const n=("#mn").value.trim(),id=("#ms").value;
     if(!n){$("#mr").textContent="Enter the mentor's name.";return}
     if(!p(id).passedAt){$("#mr").textContent="The student has not passed this quiz yet.";return}
     Object.assign(state.progress[id],{mentor:n,mentorDate:today()});save();$("#mr").textContent="Signed off.";
   };
   $("#un").onclick=()=>{const id=$("#ms").value;if(state.progress[id]){delete state.progress[id].mentor;delete state.progress[id].mentorDate;save();$("#mr").textContent="Sign-off removed."}};
 }
+
+const DRILL_SVG='<svg viewBox="0 0 40 120" width="40" height="120"><rect x="8" y="0" width="24" height="30" rx="4" fill="#23262b"/><rect x="8" y="14" width="24" height="6" fill="#ffc800"/><rect x="12" y="30" width="16" height="8" fill="#6c727b"/><rect x="16" y="38" width="8" height="70" fill="#aab0b8"/><path d="M16 46l8 6M16 58l8 6M16 70l8 6M16 82l8 6M16 94l8 6" stroke="#6c727b" stroke-width="2"/><path d="M16 108h8l-4 12z" fill="#aab0b8"/></svg>';
+const PLUG_SVG='<div class="fx-bg"></div><svg class="fx-plug" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet"><g id="fxL"><path d="M-700 330C-500 120 -250 380 -20 240L90 200H448" fill="none" stroke="#23262b" stroke-width="24" stroke-linecap="round"/><path d="M-700 330C-500 120 -250 380 -20 240L90 200H448" fill="none" stroke="#ffc800" stroke-width="14" stroke-linecap="round"/><rect x="448" y="168" width="50" height="64" rx="6" fill="#23262b"/><rect x="498" y="182" width="28" height="9" fill="#c9ced6"/><rect x="498" y="209" width="28" height="9" fill="#c9ced6"/></g><g id="fxR"><path d="M1700 70C1500 280 1250 20 1020 160L910 200H580" fill="none" stroke="#23262b" stroke-width="24" stroke-linecap="round"/><path d="M1700 70C1500 280 1250 20 1020 160L910 200H580" fill="none" stroke="#1d7a4a" stroke-width="14" stroke-linecap="round"/><rect x="500" y="168" width="80" height="64" rx="6" fill="#3a3f46"/><rect x="500" y="182" width="28" height="9" fill="#0b0c0e"/><rect x="500" y="209" width="28" height="9" fill="#0b0c0e"/></g></svg>';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let fxBusy=false;
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function mkFx(html){const o=document.createElement("div");o.className="fx";o.innerHTML=html||'<div class="fx-bg"></div>';document.body.appendChild(o);return o}
+function go(v){
+  if(fxBusy)return;
+  if(state.fx&&!reduced()){if(v==="m:drill")return drillFx(v);if(v==="m:solder")return plugFx(v)}
+  view=v;render();
+}
+async function drillFx(v){
+  fxBusy=true;
+  const o=mkFx(),W=innerWidth,H=innerHeight;
+  o.firstChild.animate([{opacity:0},{opacity:.6}],{duration:250,fill:"forwards"});
+  const d=document.createElement("div");d.className="fx-drill";d.innerHTML=DRILL_SVG;o.appendChild(d);
+  const tf=(x,y,lift)=>`translate(x-20px,{y-120-lift}px)`;
+  const pts=[[.22,.3],[.72,.24],[.5,.6],[.78,.74]];
+  d.style.transition="none";d.style.transform=tf(pts[0][0]*W,pts[0][1]*H,110);
+  await wait(60);d.style.transition="";
+  for(let i=0;i<pts.length;i++){
+    const x=pts[i][0]*W,y=pts[i][1]*H;
+    d.style.transform=tf(x,y,110);await wait(i?230:60);
+    d.style.transform=tf(x,y,0);await wait(190);
+    const h=document.createElement("div");h.className="fx-hole";h.style.left=x+"px";h.style.top=y+"px";o.insertBefore(h,d);
+    h.animate([{transform:"scale(0)"},{transform:"scale(1.2)"},{transform:"scale(1)"}],{duration:200,fill:"forwards"});
+    d.animate([{translate:"0 0"},{translate:"-2px 0"},{translate:"2px 0"},{translate:"0 0"}],{duration:120,iterations:2});
+  }
+  await wait(200);
+  d.style.transform=tf(W/2,H/2,110);await wait(230);
+  d.style.transform=tf(W/2,H/2,0);await wait(190);
+  const big=document.createElement("div");big.className="fx-hole";big.style.left="50%";big.style.top="50%";o.insertBefore(big,d);
+  await big.animate([{transform:"scale(0)"},{transform:"scale(1)",offset:.15},{transform:"scale(80)"}],{duration:650,fill:"forwards",easing:"ease-in"}).finished;
+  view=v;render();
+  await o.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"}).finished;
+  o.remove();fxBusy=false;
+}
+async function plugFx(v){
+  fxBusy=true;
+  const o=mkFx(PLUG_SVG);
+  o.firstChild.animate([{opacity:0},{opacity:.93}],{duration:250,fill:"forwards"});
+  const L=o.querySelector("#fxL"),R=o.querySelector("#fxR");
+  const a=L.animate([{transform:"translateX(-700px)"},{transform:"translateX(-70px)",offset:.75},{transform:"translateX(0)"}],{duration:1000,fill:"forwards",easing:"ease-out"});
+  R.animate([{transform:"translateX(700px)"},{transform:"translateX(70px)",offset:.75},{transform:"translateX(0)"}],{duration:1000,fill:"forwards",easing:"ease-out"});
+  await a.finished;
+  const sp=document.createElement("div");sp.className="fx-spark";o.appendChild(sp);
+  await sp.animate([{transform:"scale(0)"},{transform:"scale(1.6)",offset:.15},{transform:"scale(100)"}],{duration:650,fill:"forwards",easing:"ease-in"}).finished;
+  view=v;render();
+  await o.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"}).finished;
+  o.remove();fxBusy=false;
+}
+
 function animateIn(){
   const a=$("#app");a.classList.remove("in");void a.offsetWidth;a.classList.add("in");
   document.querySelectorAll(".two ul").forEach(u=>[...u.children].forEach((l,i)=>l.style.animationDelay=(150+i*80)+"ms"));
@@ -281,38 +362,83 @@ function confetti(){
     document.body.appendChild(d);setTimeout(()=>d.remove(),4000);
   }
 }
+
 function welcome(){
   const n=MODULES.length;
   $("#app").innerHTML=`
   <div class="panel hero"><h2>Welcome to the ${esc(CONFIG.team)} safety hub</h2>
-   <p>${esc(CONFIG.welcomeText)}</p>
-   <p style="margin-bottom:0"><button class="btn primary" data-go="home">Start training</button> <button class="btn" data-go="res">Browse safety resources</button></p></div>
+  <p>${esc(CONFIG.welcomeText)}</p>
+  <p style="margin-bottom:0"><button class="btn primary" data-go="home">Start training</button> <button class="btn" data-go="res">Browse safety resources</button></p></div>
   <div class="grid">
-   <div class="panel"><h3>Learn</h3><p>${n} short tool modules with do's and don'ts: ${MODULES.map(m=>esc(m.name)).join(", ")}.</p></div>
-   <div class="panel"><h3>Check yourself</h3><p>Each module ends with a quiz. Pass it to mark the tool complete${CONFIG.requireMentor?", then get a mentor sign-off":""}. Your progress saves in your own browser.</p></div>
-   <div class="panel"><h3>Look it up</h3><p>First aid guides, battery spill steps, pit and travel rules, CNC and laser safety, OSHA tool guides, and our Safety Binder with SDS sheets.</p></div>
+    <div class="panel"><h3>Learn</h3><p>${n} short tool modules with do's and don'ts: ${MODULES.map(m=>esc(m.name)).join(", ")}.</p></div>
+    <div class="panel"><h3>Check yourself</h3><p>Each module ends with a quiz. Pass it to mark the tool complete${CONFIG.requireMentor?", then get a mentor sign-off":""}. Your progress saves in your own browser.</p></div>
+    <div class="panel"><h3>Look it up</h3><p>First aid guides, battery spill steps, pit and travel rules, CNC and laser safety, OSHA tool guides, and our Safety Binder with SDS sheets.</p></div>
   </div>
   <div class="panel"><h3>Rules for everyone, every time</h3><ul>
-   <li>Safety glasses on whenever tools are in use anywhere in the shop</li>
-   <li>Closed-toe shoes, hair tied back, no loose sleeves or dangling jewelry</li>
-   <li>No gloves around rotating tools like the drill press and band saw</li>
-   <li>Only use a tool you have been trained on, and ask a mentor if you are unsure</li>
-   <li>Report every injury and near miss, even small ones</li></ul></div>`;
+    <li>Safety glasses on whenever tools are in use anywhere in the shop</li>
+    <li>Closed-toe shoes, hair tied back, no loose sleeves or dangling jewelry</li>
+    <li>No gloves around rotating tools like the drill press and band saw</li>
+    <li>Only use a tool you have been trained on, and ask a mentor if you are unsure</li>
+    <li>Report every injury and near miss, even small ones</li></ul></div>`;
   $("#app").onclick=e=>{const t=e.target.closest("[data-go]");if(t){view=t.dataset.go;render()}};
 }
+
 function resources(){
   const groups=[...new Set(RESOURCES.map(r=>r.group))];
   $("#app").innerHTML=`<div class="panel"><h2>Safety resources</h2><label class="f" for="rs">Search</label><input id="rs" type="text" placeholder="Search manuals and SDS sheets"></div>`+
-  groups.map(g=>`<div class="panel rg"><h2>${esc(g)}</h2><ul class="rl">${RESOURCES.filter(r=>r.group===g).map(r=>{
+  groups.map(g=>`<div class="panel rg"><h2>esc(g)</h2><ulclass="rl">{RESOURCES.filter(r=>r.group===g).map(r=>{
     const local=!/^https?:/.test(r.url);
-    return `<li data-t="${esc((r.title+" "+(r.desc||"")).toLowerCase())}"><a href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.title)}</strong></a>${local?` &middot; <a href="${esc(r.url)}" download>Download</a>`:" &#8599;"}<br><span class="muted">${esc(r.desc||"")}</span><span class="miss muted" data-u="${local?esc(r.url):""}"></span></li>`}).join("")}</ul></div>`).join("");
+    return `<li data-t="esc((r.title+""+(r.desc||"")).toLowerCase())"><ahref="{esc(r.url)}" target="_blank" rel="noopener"><strong>esc(r.title)</strong></a>{local?` &middot; <a href="${esc(r.url)}" download>Download</a>`:" &#8599;"}<br><span class="muted">${esc(r.desc||"")}</span><span class="miss muted" data-u="${local?esc(r.url):""}"></span></li>`
+  }).join("")}</ul></div>`).join("");
   $("#rs").oninput=e=>{const q=e.target.value.toLowerCase();
     document.querySelectorAll(".rl li").forEach(li=>li.hidden=!li.dataset.t.includes(q));
     document.querySelectorAll(".rg").forEach(g=>g.hidden=![...g.querySelectorAll("li")].some(li=>!li.hidden));};
   document.querySelectorAll(".miss").forEach(sp=>{const u=sp.dataset.u;if(!u)return;
     fetch(u,{method:"HEAD"}).then(r=>{if(r.status===404)sp.textContent=" (not uploaded yet: add it to the repo at "+u+")"}).catch(()=>{});});
 }
+
+let funny=!!state.funny,obs=null;const done=new WeakSet();
+function uwu(t){
+  return t.replace(/[rl]/g,"w").replace(/[RL]/g,"W").replace(/n([aeiou])/g,"ny1").replace(/N([aeiou])/g,"Ny1").replace(/N([AEIOU])/g,"NY$1")
+    .replace(/([.!?])(\s|$)/g,(m,p,s)=>p+" "+["uwu","owo",">w<",":3"][t.length%4]+s);
+}
+function uwuAll(){
+  if(obs)obs.disconnect();
+  const r=$("#app"),w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),ns=[];
+  while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{if(done.has(n)||!n.nodeValue.trim()||(n.parentElement&&n.parentElement.closest("script,style")))return;n.nodeValue=uwu(n.nodeValue);done.add(n)});
+  if(obs&&funny)obs.observe(r,{childList:true,subtree:true});
+}
+function funnify(){
+  document.body.classList.toggle("funny",funny);
+  const old=$("#funnybar");
+  if(!funny){if(old)old.remove();if(obs)obs.disconnect();return}
+  if(!old){
+    const b=document.createElement("div");b.id="funnybar";b.className="panel";
+    b.innerHTML='<svg class="mascot" viewBox="0 0 120 76" role="img" aria-label="Dancing safety goggles"><path d="M4 30 Q60 6 116 30" fill="none" stroke="#23262b" stroke-width="5" stroke-linecap="round"/><rect x="10" y="22" width="46" height="34" rx="16" fill="#e6f7ff" stroke="#23262b" stroke-width="4"/><rect x="64" y="22" width="46" height="34" rx="16" fill="#e6f7ff" stroke="#23262b" stroke-width="4"/><path d="M56 38h8" stroke="#23262b" stroke-width="4"/><circle class="pupil" cx="33" cy="40" r="6" fill="#23262b"/><circle class="pupil" cx="87" cy="40" r="6" fill="#23262b"/><path d="M48 64q12 9 24 0" fill="none" stroke="#23262b" stroke-width="4" stroke-linecap="round"/></svg>'+
+    [...(CONFIG.funnyGifs||[])].sort(()=>Math.random()-.5).slice(0,3).map(g=>{const o=typeof g==="string"?{src:g}:g,t=o.title||"Funny safety animation",
+      img=`<img src="esc(o.src)"alt="{esc(t)}" loading="lazy" onerror="this.style.display='none'">`;
+      return o.page?`<a href="esc(o.page)"target="blank"rel="noopener"title="{esc(t)} (GIPHY)">${img}</a>`:img}).join("")+
+    `<div><strong>Funny mode on! Stay safe, fwiend uwu</strong><br><span class="muted">Type @allen in the name box on the Modules page to turn it off.</span><br><span class="muted">GIFs via <a href="https://giphy.com/explore/safety" target="_blank" rel="noopener">GIPHY</a></span></div>`;
+    $("#app").before(b);
+  }
+  if(!obs)obs=new MutationObserver(uwuAll);
+  uwuAll();
+}
+function rain(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const em=["\u{1F97D}","\u{1F9E4}","\u{1F9BA}","\u{1F527}","\u2728"];
+  for(let i=0;i<30;i++){
+    const d=document.createElement("div");d.className="rain";d.textContent=em[i%5];
+    d.style.left=Math.random()*100+"vw";d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=Math.random()*.6+"s";
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5000);
+  }
+}
+function toggleFunny(){funny=!funny;state.funny=funny;save();if(funny)rain();render();setTimeout(()=>{const i=$("#nm");if(i)i.focus()});}
+const _render=render;render=function(){_render();funnify();};
 render();
 </script>
 </body>
 </html>
+
+
