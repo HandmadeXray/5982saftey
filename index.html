@@ -61,6 +61,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .opt.right{animation:pop .5s}.opt.wrong{animation:shake .45s}
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;pointer-events:none;animation:fall linear forwards}
 .rl{list-style:none;padding:0}.rl li{padding:10px 0;border-bottom:1px solid var(--line)}.rl li:last-child{border:0}.rl a{color:#0a58ca}.miss{display:block;color:var(--bad)!important;font-size:.9rem}
+.hero{border-left:12px solid var(--tape)}.hero h2{margin-bottom:6px}
 @media print{.stripe,nav,.noprint,header p{display:none}body{background:#fff}.panel{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -79,6 +80,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 /* ===== EDIT ME ===== */
 const CONFIG = {
   team: "Merrill Robotics 5982",
+  welcomeText: "Students use this site to learn shop and tool safety before working on the robot. Visitors from other teams are welcome to look around.",
   passMark: 0.8,            // 80% to pass a quiz
   requireMentor: false,     // set to true to require a mentor hands-on sign-off
   storageKey: "frc-training-v1"
@@ -171,19 +173,19 @@ const save=()=>{try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state)
 const today=()=>new Date().toLocaleDateString();
 const p=id=>state.progress[id]||{};
 const status=id=>(p(id).mentor||(!CONFIG.requireMentor&&p(id).passedAt))?"signed":(p(id).passedAt?"passed":"todo");
-let view="home";
+let view="welcome";
 
 document.title=CONFIG.team+" Shop Training";
 $("#title").textContent=CONFIG.team+" Shop Training";
 $("#intro").textContent=CONFIG.requireMentor?"Learn the rules, pass the quiz, then get a mentor to watch you use the tool. Both steps are needed before you work on your own.":"Learn the rules for each tool, then pass the quiz.";
 
 function renderNav(){
-  const items=[["home","Modules"],["cert","My record"],["res","Resources"],["mentor","Mentor"]].filter(i=>i[0]!=="mentor"||CONFIG.requireMentor);
+  const items=[["welcome","Welcome"],["home","Modules"],["cert","My record"],["res","Resources"],["mentor","Mentor"]].filter(i=>i[0]!=="mentor"||CONFIG.requireMentor);
   $("#nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${view===k||(view.startsWith("m:")&&k==="home")?'aria-current="true"':""}>${l}</button>`).join("");
   $("#nav").onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
 }
 function render(){renderNav();window.scrollTo(0,0);
-  if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else if(view==="res")resources();else module(view.slice(2));
+  if(view==="welcome")welcome();else if(view==="home")home();else if(view==="cert")cert();else if(view==="mentor")mentor();else if(view==="res")resources();else module(view.slice(2));
   animateIn();}
 
 function home(){
@@ -277,6 +279,25 @@ function confetti(){
     d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=Math.random()*.4+"s";
     document.body.appendChild(d);setTimeout(()=>d.remove(),4000);
   }
+}
+function welcome(){
+  const n=MODULES.length;
+  $("#app").innerHTML=`
+  <div class="panel hero"><h2>Welcome to the ${esc(CONFIG.team)} safety hub</h2>
+   <p>${esc(CONFIG.welcomeText)}</p>
+   <p style="margin-bottom:0"><button class="btn primary" data-go="home">Start training</button> <button class="btn" data-go="res">Browse safety resources</button></p></div>
+  <div class="grid">
+   <div class="panel"><h3>Learn</h3><p>${n} short tool modules with do's and don'ts: ${MODULES.map(m=>esc(m.name)).join(", ")}.</p></div>
+   <div class="panel"><h3>Check yourself</h3><p>Each module ends with a quiz. Pass it to mark the tool complete${CONFIG.requireMentor?", then get a mentor sign-off":""}. Your progress saves in your own browser.</p></div>
+   <div class="panel"><h3>Look it up</h3><p>First aid guides, battery spill steps, pit and travel rules, CNC and laser safety, OSHA tool guides, and our Safety Binder with SDS sheets.</p></div>
+  </div>
+  <div class="panel"><h3>Rules for everyone, every time</h3><ul>
+   <li>Safety glasses on whenever tools are in use anywhere in the shop</li>
+   <li>Closed-toe shoes, hair tied back, no loose sleeves or dangling jewelry</li>
+   <li>No gloves around rotating tools like the drill press and band saw</li>
+   <li>Only use a tool you have been trained on, and ask a mentor if you are unsure</li>
+   <li>Report every injury and near miss, even small ones</li></ul></div>`;
+  $("#app").onclick=e=>{const t=e.target.closest("[data-go]");if(t){view=t.dataset.go;render()}};
 }
 function resources(){
   const groups=[...new Set(RESOURCES.map(r=>r.group))];
