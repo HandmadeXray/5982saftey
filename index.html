@@ -42,7 +42,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .cert h2{font:800 1.8rem "Arial Black",Impact,sans-serif;margin:0 0 8px}
 .cert li{list-style:none}
 .muted{color:var(--mute)}
-/* ===== animation ===== */
+<!-- animation -->
 @keyframes slide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes roll{to{background-position:39.598px 0}}
 @keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
@@ -77,7 +77,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 <div class="stripe"></div>
 
 <script>
-/* ===== EDIT ME ===== */
+<!-- EDIT ME -->
 const CONFIG = {
   team: "Merrill Robotics 5982",
   welcomeText: "Students use this site to learn shop and tool safety before working on the robot. Visitors from other teams are welcome to look around.",
@@ -143,8 +143,8 @@ const MODULES = [
 ];
 
 const ICONS={ppe:"\u{1F97D}",hand:"\u{1F527}",drill:"\u{1F529}",band:"\u{1FA9A}",power:"\u{1F50C}",solder:"\u26A1",robot:"\u{1F916}"};
-/* Resources tab. Put PDFs in the repo's files/ folder (for example files/safety-binder.pdf)
-   and add a line below. Web links start with https://. Group names are free-form. */
+<!-- Resources tab. Put PDFs in the repo's files/ folder (for example files/safety-binder.pdf)
+   and add a line below. Web links start with https:-->
 const RESOURCES=[
  {group:"Our team documents",title:"Merrill Robotics Safety Binder (PDF, 191 pages)",desc:"Teams 5982 and 10484. Includes our Safety Data Sheets, such as WD-40.",url:"files/safety-binder.pdf"},
  {group:"Pit and first aid",title:"Safety Equipment & Pit Checklist",desc:"PPE, battery spill kit, first aid and pit station gear, and pit power-up rules.",url:"files/pit-safety-checklist.pdf"},
@@ -164,7 +164,7 @@ const RESOURCES=[
  {group:"Official FIRST safety",title:"FIRST Safety Manual (PDF)",desc:"The official FRC and FTC safety manual.",url:"https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf"},
  {group:"Official FIRST safety",title:"FIRST safety resource library",desc:"Safety manual, training, and the UL Solutions safety learning portal.",url:"https://www.firstinspires.org/resources/library/safety"}
 ];
-/* ===== APP ===== */
+<!-- APP -->
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let state={name:"",progress:{}}; // progress[id]={score,date,mentor,mentorDate}
