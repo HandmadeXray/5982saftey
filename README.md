@@ -1,13 +1,14 @@
-# FRC Shop Safety & Tool Training
+# 5982 FRC Safety Training
+
+This was made with the intent of giving other teams the starting basics for FRC.
+This is also a static website that can teach students shop rules and tool use, quizzes them, and tracks mentor sign-offs. No build step, no dependencies.
  
-A static website that teaches students shop rules and tool use, quizzes them, and tracks mentor sign-offs. No build step, no dependencies.
- 
-## Host it on GitHub Pages
+## Host it on GitHub Pages (if you copy)
 1. Create a new GitHub repo and upload `index.html` and `README.md`.
 2. Go to **Settings > Pages**, set Source to **Deploy from a branch**, choose `main` and `/ (root)`, and save.
 3. Your site will be live at `https://<username>.github.io/<repo>/` in a minute or two.
  
-## Customize
+## Make it Yours
 Open `index.html` and edit the top of the `<script>`:
 - `CONFIG.team`: your team name.
 - `CONFIG.passMark`: quiz pass percentage.
